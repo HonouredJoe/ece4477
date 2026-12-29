@@ -1,0 +1,18 @@
+// Initial 16-element unsorted signed array for Program 3 (DMEM[0..15])
+// Mix of positive, negative, and duplicate elements to test signed BLE & swaps
+0000002A // [0]   42
+00000011 // [1]   17
+00000063 // [2]   99
+FFFFFFFB // [3]   -5
+0000000C // [4]   12
+00000058 // [5]   88
+00000003 // [6]    3
+00000040 // [7]   64
+FFFFFFEC // [8]  -20
+00000037 // [9]   55
+00000037 // [10]  55
+0000000A // [11]  10
+0000004D // [12]  77
+00000001 // [13]   1
+0000001E // [14]  30
+FFFFFFFF // [15]  -1
