@@ -36,12 +36,40 @@ module dmem #(
     output wire [31:0] dbg_rdata_o
 );
 
-    // -------------------------------------------------------------------------
-    // STUB PLACEHOLDER (Member 2 replaces with full implementation)
-    // -------------------------------------------------------------------------
     reg [31:0] mem [0:DEPTH-1];
 
-    assign rdata_o     = 32'h0000_0000;
-    assign dbg_rdata_o = 32'h0000_0000;
+    wire [29:0] ridx   = raddr_i[31:2];
+    wire [29:0] widx   = waddr_i[31:2];
+    wire [29:0] dbgidx = dbg_addr_i[31:2];
+
+    integer i_init;
+    integer i_rst;
+
+    initial begin
+        for (i_init = 0; i_init < DEPTH; i_init = i_init + 1) begin
+            mem[i_init] = 32'h0000_0000;
+        end
+        if (INIT_HEX != "") begin
+            $readmemh(INIT_HEX, mem);
+        end
+    end
+
+    always @(posedge clk) begin
+        if (rst) begin
+            // Use blocking assignment before $readmemh so zeroing finishes
+            // before the hex image is loaded into mem.
+            for (i_rst = 0; i_rst < DEPTH; i_rst = i_rst + 1) begin
+                mem[i_rst] = 32'h0000_0000;
+            end
+            if (INIT_HEX != "") begin
+                $readmemh(INIT_HEX, mem);
+            end
+        end else if (we_i && ({2'b00, widx} < DEPTH)) begin
+            mem[widx] <= wdata_i;
+        end
+    end
+
+    assign rdata_o     = (re_i && ({2'b00, ridx} < DEPTH)) ? mem[ridx]   : 32'h0000_0000;
+    assign dbg_rdata_o = ({2'b00, dbgidx} < DEPTH)         ? mem[dbgidx] : 32'h0000_0000;
 
 endmodule

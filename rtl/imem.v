@@ -23,12 +23,23 @@ module imem #(
     output wire [31:0] rdata1_o
 );
 
-    // -------------------------------------------------------------------------
-    // STUB PLACEHOLDER (Member 2 replaces with full implementation)
-    // -------------------------------------------------------------------------
     reg [31:0] mem [0:DEPTH-1];
 
-    assign rdata0_o = `NOP_INST;
-    assign rdata1_o = `NOP_INST;
+    integer i_init;
+
+    initial begin
+        for (i_init = 0; i_init < DEPTH; i_init = i_init + 1) begin
+            mem[i_init] = `NOP_INST;
+        end
+        if (INIT_HEX != "") begin
+            $readmemh(INIT_HEX, mem);
+        end
+    end
+
+    wire [29:0] idx0 = addr0_i[31:2];
+    wire [29:0] idx1 = addr1_i[31:2];
+
+    assign rdata0_o = ({2'b00, idx0} < DEPTH) ? mem[idx0] : `NOP_INST;
+    assign rdata1_o = ({2'b00, idx1} < DEPTH) ? mem[idx1] : `NOP_INST;
 
 endmodule

@@ -42,17 +42,16 @@ module lsu (
     output wire [`TAG_W-1:0]    tag_o
 );
 
-    // -------------------------------------------------------------------------
-    // STUB PLACEHOLDER (Member 2 replaces with full implementation)
-    // -------------------------------------------------------------------------
-    assign eff_addr_o   = 32'h0000_0000;
-    assign dmem_re_o    = 1'b0;
-    assign dmem_raddr_o = 32'h0000_0000;
-    assign dmem_we_o    = 1'b0;
-    assign dmem_waddr_o = 32'h0000_0000;
-    assign dmem_wdata_o = 32'h0000_0000;
-    assign resp_valid_o = 1'b0;
-    assign load_data_o  = 32'h0000_0000;
-    assign tag_o        = {`TAG_W{1'b0}};
+    assign eff_addr_o   = base_val_i + offset_i;
+
+    assign dmem_re_o    = valid_i && !is_store_i;
+    assign dmem_raddr_o = eff_addr_o;
+    assign dmem_we_o    = valid_i && is_store_i;
+    assign dmem_waddr_o = eff_addr_o;
+    assign dmem_wdata_o = store_data_i;
+
+    assign resp_valid_o = valid_i;
+    assign load_data_o  = dmem_rdata_i;
+    assign tag_o        = tag_i;
 
 endmodule
