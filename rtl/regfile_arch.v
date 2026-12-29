@@ -12,9 +12,9 @@
 //     - Internal WB-to-ID bypass: reading a register written in the same cycle
 //       returns the newly written value.
 //     - Synchronous active-high rst clears R0..R31 to 0, then if REG_INIT_HEX
-//       is non-empty, loads initial values via $readmemh(REG_INIT_HEX, regs).
+//       is non-empty, loads initial values via $readmemh(REG_INIT_HEX, regs, 0, 31).
 //
-// STATUS: LOCKED STUB — DO NOT MODIFY PORT LIST WITHOUT TEAM APPROVAL.
+// STATUS: IMPLEMENTED — LOCKED PORT LIST PRESERVED.
 // =============================================================================
 
 `include "cpu_defs.vh"
@@ -50,14 +50,64 @@ module regfile_arch #(
 );
 
     // -------------------------------------------------------------------------
-    // STUB PLACEHOLDER (Member 4 replaces with full implementation)
+    // Storage: 32 Unified Writable 32-bit Registers (R0 IS WRITABLE)
     // -------------------------------------------------------------------------
     reg [31:0] regs [0:`NUM_AREGS-1];
 
-    assign rdata0_o    = 32'h0000_0000;
-    assign rdata1_o    = 32'h0000_0000;
-    assign rdata2_o    = 32'h0000_0000;
-    assign rdata3_o    = 32'h0000_0000;
-    assign dbg_rdata_o = 32'h0000_0000;
+    // Packed combinational mirror for reliable always @* sensitivity in V2005
+    wire [`NUM_AREGS*32-1:0] regs_flat_w;
+    genvar gr;
+    generate
+        for (gr = 0; gr < `NUM_AREGS; gr = gr + 1) begin : gen_regs_flat
+            assign regs_flat_w[gr*32 +: 32] = regs[gr];
+        end
+    endgenerate
+
+    // -------------------------------------------------------------------------
+    // Sequential Write & Synchronous Reset (mirrors prf.v reset pattern)
+    // -------------------------------------------------------------------------
+    integer i;
+    always @(posedge clk) begin
+        if (rst) begin
+            // Blocking zero before $readmemh ensures end-of-timestep NBA
+            // updates never overwrite hex-initialized register contents.
+            for (i = 0; i < `NUM_AREGS; i = i + 1)
+                regs[i] = 32'h0000_0000;
+            if (REG_INIT_HEX != "")
+                $readmemh(REG_INIT_HEX, regs, 0, 31);
+        end else begin
+            // Port 0 writes first, port 1 writes second -> port 1 wins on tie.
+            if (we0_i)
+                regs[waddr0_i] <= wdata0_i;
+            if (we1_i)
+                regs[waddr1_i] <= wdata1_i;
+        end
+    end
+
+    // -------------------------------------------------------------------------
+    // Combinational Read Ports with Same-Cycle WB-to-ID Bypass
+    //   Priority: port 1 (younger) > port 0 (older) > stored register array.
+    //   NEVER suppress bypass or writes when register index == 5'd0.
+    // -------------------------------------------------------------------------
+    assign rdata0_o = (we1_i && (waddr1_i == raddr0_i)) ? wdata1_i :
+                      (we0_i && (waddr0_i == raddr0_i)) ? wdata0_i :
+                      regs_flat_w[raddr0_i * 32 +: 32];
+
+    assign rdata1_o = (we1_i && (waddr1_i == raddr1_i)) ? wdata1_i :
+                      (we0_i && (waddr0_i == raddr1_i)) ? wdata0_i :
+                      regs_flat_w[raddr1_i * 32 +: 32];
+
+    assign rdata2_o = (we1_i && (waddr1_i == raddr2_i)) ? wdata1_i :
+                      (we0_i && (waddr0_i == raddr2_i)) ? wdata0_i :
+                      regs_flat_w[raddr2_i * 32 +: 32];
+
+    assign rdata3_o = (we1_i && (waddr1_i == raddr3_i)) ? wdata1_i :
+                      (we0_i && (waddr0_i == raddr3_i)) ? wdata0_i :
+                      regs_flat_w[raddr3_i * 32 +: 32];
+
+    // -------------------------------------------------------------------------
+    // Debug / Verification Read Port
+    // -------------------------------------------------------------------------
+    assign dbg_rdata_o = regs_flat_w[dbg_raddr_i * 32 +: 32];
 
 endmodule
