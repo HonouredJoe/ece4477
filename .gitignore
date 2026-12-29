@@ -1,0 +1,27 @@
+# Build and simulation outputs
+build/
+*.vvp
+*.vcd
+*.fst
+*.lxt
+*.lxt2
+*.out
+*.log
+simv*
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# Generated hex/results (keep committed benchmark .asm and reference files)
+results/*.csv
+results/*.json
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

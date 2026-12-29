@@ -1,0 +1,24 @@
+{
+  "name": "ECE447 Superscalar RISC-V/RISC CPU (Verilog-2005)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y iverilog python3 python3-matplotlib make git",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "lramseyer.vaporview",
+        "mshr-h.veriloghdl"
+      ],
+      "settings": {
+        "verilog.linting.linter": "iverilog",
+        "verilog.linting.iverilog.arguments": "-g2005 -Wall -I rtl",
+        "files.associations": {
+          "*.vh": "verilog",
+          "*.v": "verilog"
+        },
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      }
+    }
+  },
+  "remoteUser": "vscode"
+}

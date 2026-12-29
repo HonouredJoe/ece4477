@@ -1,0 +1,40 @@
+name: ECE447 Superscalar CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install toolchain (iverilog, python3, matplotlib)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog python3 python3-matplotlib make
+
+      - name: Verify toolchain versions
+        run: |
+          iverilog -V | head -n 2
+          python3 --version
+
+      - name: Lint and compile all RTL modules (Verilog-2005)
+        run: |
+          make lint
+
+      - name: Run unit testbenches (tb/unit/tb_*.v)
+        run: |
+          make test_unit
+
+      - name: Run full regression suite (if available)
+        run: |
+          if [ -f scripts/run_regression.py ]; then
+            python3 scripts/run_regression.py
+          else
+            echo "scripts/run_regression.py not yet implemented — skipping regression stage."
+          fi
