@@ -336,4 +336,22 @@ module cpu_top #(
         .fu_lsu_active_cycles_o (fu_lsu_active_cycles_o)
     );
 
+    // -------------------------------------------------------------------------
+    // Simulation-Only Illegal Instruction Monitor
+    // -------------------------------------------------------------------------
+    // synthesis translate_off
+    always @(posedge clk) begin
+        if (!rst && !halted_o) begin
+            if (illegal0) begin
+                $display("[WARN][cpu_top] Illegal instruction in slot 0 at PC=0x%08h inst=0x%08h",
+                         f0_pc, f0_inst);
+            end
+            if (illegal1) begin
+                $display("[WARN][cpu_top] Illegal instruction in slot 1 at PC=0x%08h inst=0x%08h",
+                         f1_pc, f1_inst);
+            end
+        end
+    end
+    // synthesis translate_on
+
 endmodule

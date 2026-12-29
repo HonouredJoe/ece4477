@@ -4,7 +4,8 @@
 // Description:
 //   Hardware Performance Counter Bank.
 //   Counts the 8 mandatory architectural metrics while !halted_i (freezes all
-//   counters once halted_i == 1; synchronous active-high rst clears to 0):
+//   counters permanently once halted_i == 1 until next synchronous active-high
+//   rst):
 //     1. total_cycles_o         - Total active execution cycles
 //     2. committed_insts_o      - Total retired instructions (+0/+1/+2 per cycle)
 //     3. stall_data_cycles_o    - Cycles stalled due to data hazards
@@ -14,7 +15,7 @@
 //     7. fu_fp_active_cycles_o  - Cycles with FP ALU active
 //     8. fu_lsu_active_cycles_o - Cycles with LSU active
 //
-// STATUS: LOCKED STUB — DO NOT MODIFY PORT LIST WITHOUT TEAM APPROVAL.
+// STATUS: IMPLEMENTED — LOCKED PORT LIST PRESERVED.
 // =============================================================================
 
 `include "cpu_defs.vh"
@@ -43,15 +44,51 @@ module perf_counters (
 );
 
     // -------------------------------------------------------------------------
-    // STUB PLACEHOLDER (Member 1 replaces with full implementation)
+    // Counter Registers & Permanent Freeze Latch
     // -------------------------------------------------------------------------
-    assign total_cycles_o         = 32'h0000_0000;
-    assign committed_insts_o      = 32'h0000_0000;
-    assign stall_data_cycles_o    = 32'h0000_0000;
-    assign stall_struct_cycles_o  = 32'h0000_0000;
-    assign stall_branch_cycles_o  = 32'h0000_0000;
-    assign fu_int_active_cycles_o = 32'h0000_0000;
-    assign fu_fp_active_cycles_o  = 32'h0000_0000;
-    assign fu_lsu_active_cycles_o = 32'h0000_0000;
+    reg        frozen_q;
+    reg [31:0] total_cycles_q;
+    reg [31:0] committed_insts_q;
+    reg [31:0] stall_data_cycles_q;
+    reg [31:0] stall_struct_cycles_q;
+    reg [31:0] stall_branch_cycles_q;
+    reg [31:0] fu_int_active_cycles_q;
+    reg [31:0] fu_fp_active_cycles_q;
+    reg [31:0] fu_lsu_active_cycles_q;
+
+    always @(posedge clk) begin
+        if (rst) begin
+            frozen_q               <= 1'b0;
+            total_cycles_q         <= 32'd0;
+            committed_insts_q      <= 32'd0;
+            stall_data_cycles_q    <= 32'd0;
+            stall_struct_cycles_q  <= 32'd0;
+            stall_branch_cycles_q  <= 32'd0;
+            fu_int_active_cycles_q <= 32'd0;
+            fu_fp_active_cycles_q  <= 32'd0;
+            fu_lsu_active_cycles_q <= 32'd0;
+        end else if (halted_i || frozen_q) begin
+            // Freeze all counters permanently once halted_i is seen until next rst
+            frozen_q <= 1'b1;
+        end else begin
+            total_cycles_q         <= total_cycles_q         + 32'd1;
+            committed_insts_q      <= committed_insts_q      + {30'd0, commit_cnt_i};
+            stall_data_cycles_q    <= stall_data_cycles_q    + {31'd0, stall_data_i};
+            stall_struct_cycles_q  <= stall_struct_cycles_q  + {31'd0, stall_struct_i};
+            stall_branch_cycles_q  <= stall_branch_cycles_q  + {31'd0, stall_branch_i};
+            fu_int_active_cycles_q <= fu_int_active_cycles_q + {31'd0, fu_int_active_i};
+            fu_fp_active_cycles_q  <= fu_fp_active_cycles_q  + {31'd0, fu_fp_active_i};
+            fu_lsu_active_cycles_q <= fu_lsu_active_cycles_q + {31'd0, fu_lsu_active_i};
+        end
+    end
+
+    assign total_cycles_o         = total_cycles_q;
+    assign committed_insts_o      = committed_insts_q;
+    assign stall_data_cycles_o    = stall_data_cycles_q;
+    assign stall_struct_cycles_o  = stall_struct_cycles_q;
+    assign stall_branch_cycles_o  = stall_branch_cycles_q;
+    assign fu_int_active_cycles_o = fu_int_active_cycles_q;
+    assign fu_fp_active_cycles_o  = fu_fp_active_cycles_q;
+    assign fu_lsu_active_cycles_o = fu_lsu_active_cycles_q;
 
 endmodule
