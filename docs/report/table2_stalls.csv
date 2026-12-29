@@ -1,0 +1,25 @@
+program,config,active_cycles,stall_data,stall_struct,stall_branch
+Prog1 (Dep-12),Scalar-M1,16,0,9,0
+Prog1 (Dep-12),Policy-A,8,3,10,0
+Prog1 (Dep-12),Policy-B,8,6,2,0
+Prog1 (Dep-12),Policy-C,9,6,0,0
+Prog2 (Ren-8),Scalar-M1,12,0,0,0
+Prog2 (Ren-8),Policy-A,6,4,0,0
+Prog2 (Ren-8),Policy-B,6,4,0,0
+Prog2 (Ren-8),Policy-C,7,2,0,0
+Prog3 (Bubble),Scalar-M1,195,15,0,2
+Prog3 (Bubble),Policy-A,78,59,15,2
+Prog3 (Bubble),Policy-B,78,59,15,2
+Prog3 (Bubble),Policy-C,107,4,0,2
+Prog4 (Arr-x1),Scalar-M1,324,64,0,1
+Prog4 (Arr-x1),Policy-A,132,192,0,1
+Prog4 (Arr-x1),Policy-B,132,192,0,1
+Prog4 (Arr-x1),Policy-C,196,2,0,1
+Prog4 (Arr-x2),Scalar-M1,260,0,0,1
+Prog4 (Arr-x2),Policy-A,68,64,64,1
+Prog4 (Arr-x2),Policy-B,68,64,64,1
+Prog4 (Arr-x2),Policy-C,133,2,0,1
+Prog4 (Arr-x4),Scalar-M1,228,0,0,1
+Prog4 (Arr-x4),Policy-A,68,0,96,1
+Prog4 (Arr-x4),Policy-B,68,0,96,1
+Prog4 (Arr-x4),Policy-C,123,2,9,1

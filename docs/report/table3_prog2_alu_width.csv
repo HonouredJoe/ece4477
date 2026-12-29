@@ -1,0 +1,10 @@
+config,num_int_alu,total_cycles,committed_insts,ipc
+Policy-A,1,12,8,0.6667
+Policy-A,2,10,8,0.8000
+Policy-A,4,10,8,0.8000
+Policy-B,1,12,8,0.6667
+Policy-B,2,10,8,0.8000
+Policy-B,4,10,8,0.8000
+Policy-C,1,12,9,0.7500
+Policy-C,2,9,9,1.0000
+Policy-C,4,9,9,1.0000

@@ -1,0 +1,25 @@
+program,config,total_cycles,committed_insts,ipc,cpi
+Prog1 (Dep-12),Scalar-M1,25,12,0.4800,2.0833
+Prog1 (Dep-12),Policy-A,21,12,0.5714,1.7500
+Prog1 (Dep-12),Policy-B,16,12,0.7500,1.3333
+Prog1 (Dep-12),Policy-C,15,13,0.8667,1.1538
+Prog2 (Ren-8),Scalar-M1,12,8,0.6667,1.5000
+Prog2 (Ren-8),Policy-A,10,8,0.8000,1.2500
+Prog2 (Ren-8),Policy-B,10,8,0.8000,1.2500
+Prog2 (Ren-8),Policy-C,9,9,1.0000,1.0000
+Prog3 (Bubble),Scalar-M1,212,190,0.8962,1.1158
+Prog3 (Bubble),Policy-A,154,190,1.2338,0.8105
+Prog3 (Bubble),Policy-B,154,190,1.2338,0.8105
+Prog3 (Bubble),Policy-C,113,191,1.6903,0.5916
+Prog4 (Arr-x1),Scalar-M1,389,320,0.8226,1.2156
+Prog4 (Arr-x1),Policy-A,325,320,0.9846,1.0156
+Prog4 (Arr-x1),Policy-B,325,320,0.9846,1.0156
+Prog4 (Arr-x1),Policy-C,199,321,1.6131,0.6199
+Prog4 (Arr-x2),Scalar-M1,261,256,0.9808,1.0195
+Prog4 (Arr-x2),Policy-A,197,256,1.2995,0.7695
+Prog4 (Arr-x2),Policy-B,197,256,1.2995,0.7695
+Prog4 (Arr-x2),Policy-C,136,257,1.8897,0.5292
+Prog4 (Arr-x4),Scalar-M1,229,224,0.9782,1.0223
+Prog4 (Arr-x4),Policy-A,165,224,1.3576,0.7366
+Prog4 (Arr-x4),Policy-B,165,224,1.3576,0.7366
+Prog4 (Arr-x4),Policy-C,135,225,1.6667,0.6000
